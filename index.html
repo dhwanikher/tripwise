@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12473d">
+  <title>TripWise | Smart Travel Planner</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#dashboard" data-view="dashboard"><span aria-hidden="true">✦</span> TripWise</a>
+    <form class="search" id="search-form" role="search">
+      <input id="query" type="search" aria-label="Destination city" placeholder="Search a city…" autocomplete="off" maxlength="100" aria-controls="results">
+      <button type="submit">Search</button>
+      <div id="results" class="results" aria-live="polite" hidden></div>
+    </form>
+    <button class="quiet" data-action="theme" id="theme" type="button">Dark mode</button>
+  </header>
+  <div class="layout">
+    <aside>
+      <nav aria-label="Workspace">
+        <button data-view="dashboard">Overview</button>
+        <button data-view="itinerary">Itinerary</button>
+        <button data-view="trips">Saved trips</button>
+        <button data-view="compare">Compare</button>
+        <button data-view="settings">Settings</button>
+      </nav>
+    </aside>
+    <main id="workspace">
+      <section data-page="dashboard" aria-labelledby="city">
+        <div class="hero">
+          <div class="hero-content">
+            <p class="eyebrow">DESTINATION OVERVIEW</p>
+            <h1 id="city">Plan your next trip.</h1>
+            <p id="city-info">Search for a city to see its forecast and local time.</p>
+            <div class="actions" id="city-actions" hidden>
+              <button data-action="refresh">Refresh data</button>
+              <button data-action="favorite" id="favorite">Save favorite</button>
+              <button data-action="add-destination" id="add-destination" hidden>Add to trip</button>
+            </div>
+          </div>
+          <div class="compass" aria-hidden="true"><span>N</span><b>✧</b><span>S</span></div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel" aria-labelledby="weather-heading">
+            <h2 id="weather-heading">Current weather</h2>
+            <div id="weather" aria-live="polite"></div>
+          </section>
+          <section class="panel" aria-labelledby="currency-heading">
+            <h2 id="currency-heading">Currency converter</h2>
+            <form id="conversion" novalidate>
+              <label>Amount <input name="amount" type="number" step="any" inputmode="decimal" value="1000" required></label>
+              <div class="fields">
+                <label>From <select name="from" required></select></label>
+                <label>To <select name="to" required></select></label>
+              </div>
+              <button class="primary" type="submit">Convert</button>
+            </form>
+            <div id="conversion-result" aria-live="polite"></div>
+          </section>
+        </div>
+        <section class="panel" aria-labelledby="forecast-heading">
+          <h2 id="forecast-heading">Seven-day forecast</h2>
+          <div id="forecast" class="forecast" tabindex="0" aria-label="Daily forecast cards"></div>
+        </section>
+        <section class="panel" aria-labelledby="summary-heading">
+          <div class="section-head"><h2 id="summary-heading">Trip at a glance</h2><button data-view="itinerary">Open itinerary</button></div>
+          <div id="overview-budget"></div>
+        </section>
+      </section>
+      <section data-page="itinerary" hidden>
+        <div class="section-head page-head">
+          <div><p class="eyebrow">TRIP PLANNER</p><h1 id="trip-title">Itinerary</h1><p class="muted" id="trip-details"></p></div>
+          <div class="actions"><button data-action="edit-trip" id="edit-trip">Trip details</button><button class="primary" data-action="add-activity">Add activity</button></div>
+        </div>
+        <section class="panel"><h2>Budget summary</h2><div id="budget"></div></section>
+        <section class="panel">
+          <div class="section-head"><h2>Activities</h2><p class="muted" id="activity-count"></p></div>
+          <div class="fields filters">
+            <label>Filter by date <input id="date-filter" type="date"></label>
+            <label>Filter by category <select id="category-filter"></select></label>
+            <button data-action="clear-filters">Clear filters</button>
+          </div>
+          <div id="activities"></div>
+        </section>
+      </section>
+      <section data-page="trips" hidden>
+        <div class="section-head page-head"><div><p class="eyebrow">YOUR PLANS</p><h1>Saved trips</h1></div><button class="primary" data-action="new-trip">New trip</button></div>
+        <div id="trips" class="trip-grid"></div>
+      </section>
+      <section data-page="compare" hidden>
+        <div class="page-head"><p class="eyebrow">DESTINATIONS</p><h1>Compare cities</h1><p class="muted">Search for two cities and compare weather, local time, and exchange rates.</p></div>
+        <div class="dashboard-grid">
+          <section class="panel"><h2>First destination</h2><div id="compare-a"></div></section>
+          <section class="panel"><h2>Second destination</h2><div id="compare-b"></div></section>
+        </div>
+      </section>
+      <section data-page="settings" hidden>
+        <div class="page-head"><p class="eyebrow">PREFERENCES</p><h1>Settings</h1></div>
+        <section class="panel"><h2>Appearance</h2><label>Theme <select id="theme-select"><option value="light">Light</option><option value="dark">Dark</option></select></label></section>
+        <section class="panel"><h2>Favorite destinations</h2><div id="favorites"></div></section>
+      </section>
+      <footer>City and weather data by <a href="https://open-meteo.com/">Open-Meteo</a> · Reference exchange rates by <a href="https://frankfurter.dev/">Frankfurter</a></footer>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form" novalidate>
+      <div class="section-head"><h2 id="editor-title"></h2><button type="button" data-action="close-editor" aria-label="Close dialog">✕</button></div>
+      <div id="editor-fields" class="fields"></div>
+      <p id="editor-error" class="error" role="alert"></p>
+      <div class="actions"><button type="button" data-action="close-editor">Cancel</button><button class="primary" id="editor-submit" type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
